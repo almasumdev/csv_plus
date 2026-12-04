@@ -1,3 +1,13 @@
+## 1.13.2
+
+### Fixed
+
+- **Padding after a number kept it as text.** With `trimFields` on, `decode`,
+  `decodeToMaps` and `decodeWithHeaders` read `42 ` as the string `"42 "` and
+  `2024-01-31 ` as text, while streaming read them as `42` and a date. Both now
+  trim first, and `decodeStrings`, which ignored `trimFields` altogether, now
+  trims unquoted fields too.
+
 ## 1.13.1
 
 ### Fixed

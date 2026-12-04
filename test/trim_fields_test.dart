@@ -127,6 +127,63 @@ void main() {
       expect(decodeAllPaths(text, trim), decodeAllPaths(text, plain));
     });
 
+    test('padding after a number still reads as a number', () {
+      expect(decodeAllPaths('42 ,1.5 ,-7 ', trim), [
+        [42, 1.5, -7],
+      ]);
+    });
+
+    test('padding after a leading-zero value keeps it as text', () {
+      expect(decodeAllPaths('007 ,-3 ,1e3 ,TRUE ', trim), [
+        ['007', -3, 1000.0, 'TRUE'],
+      ]);
+    });
+
+    test('padding after a date still reads as a date', () {
+      const cfg = CsvConfig(
+        autoDetect: false,
+        trimFields: true,
+        parseDates: true,
+      );
+      expect(decodeAllPaths('when\n2024-01-31 ,2024-02-01', cfg), [
+        ['when'],
+        [DateTime(2024, 1, 31), DateTime(2024, 2, 1)],
+      ]);
+    });
+
+    test('padding after a value listed in nullValues reads as null', () {
+      const cfg = CsvConfig(
+        autoDetect: false,
+        trimFields: true,
+        nullValues: {'1NA'},
+      );
+      expect(decodeAllPaths('1NA ,x', cfg), [
+        [null, 'x'],
+      ]);
+    });
+
+    test('keyed decoding trims trailing padding too', () {
+      const cfg = CsvConfig(autoDetect: false, trimFields: true);
+      expect(CsvCodec(cfg).decodeToMaps('id,price\n7 ,9.99 \n'), [
+        {'id': 7, 'price': 9.99},
+      ]);
+    });
+
+    test('decodeStrings trims unquoted fields like untyped decode', () {
+      const cfg = CsvConfig(
+        autoDetect: false,
+        trimFields: true,
+        dynamicTyping: false,
+      );
+      const input = '" a ", b \n7 ,x\n   \n';
+      final strings = CsvCodec(cfg).decodeStrings(input);
+      expect(strings, [
+        [' a ', 'b'],
+        ['7', 'x'],
+      ]);
+      expect(strings, CsvCodec(cfg).decode(input));
+    });
+
     test('copyWith carries it', () {
       expect(const CsvConfig().copyWith(trimFields: true).trimFields, isTrue);
       expect(const CsvConfig().trimFields, isFalse);

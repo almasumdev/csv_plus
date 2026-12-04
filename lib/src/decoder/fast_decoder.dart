@@ -468,7 +468,17 @@ class FastDecoder {
               }
               cursor++;
             }
-            cell = input.substring(start, cursor);
+            final raw = input.substring(start, cursor);
+            cell = trimFields
+                ? inferType(
+                    raw.trim(),
+                    parseDates: parseDates,
+                    dateOrder: dateOrder,
+                    monthNames: monthNames,
+                    nullValues: nullValues,
+                    boolValues: boolValues,
+                  )
+                : raw;
           }
           cell = nullify(cell, rowTyping);
           if (parseDates && cell is String) {
@@ -598,6 +608,7 @@ class FastDecoder {
     final escapeCode = config.escapeCharacter.codeUnitAt(0);
     final skipEmpty = config.skipEmptyLines;
     final skipSpace = config.skipInitialSpace;
+    final trimFields = config.trimFields;
     final hasHeader = config.hasHeader;
     final strict = config.strict;
     final hasComment = config.comment != null && config.comment!.isNotEmpty;
@@ -761,7 +772,8 @@ class FastDecoder {
             }
             cursor++;
           }
-          final value = input.substring(start, cursor);
+          final raw = input.substring(start, cursor);
+          final value = trimFields ? raw.trim() : raw;
           _addStr(currentRow, cellIdx, colCount, value);
           cellIdx++;
         }
