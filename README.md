@@ -11,7 +11,7 @@
   <a href="https://dart.dev"><img src="https://img.shields.io/badge/Dart-3.8+-0175C2?logo=dart" alt="Dart"></a>
 </p>
 
-# CSV Library for Dart & Flutter
+# CSV parser, reader and writer for Dart & Flutter
 
 **csv_plus** is a fast, complete, zero-dependency Dart library for **parsing,
 encoding, streaming, querying, and validating CSV data**. It works in plain Dart
@@ -19,6 +19,15 @@ and in Flutter apps, on the VM, Web (JS & WASM), and mobile. csv_plus reads and
 writes RFC 4180 CSV with automatic type inference, a DataFrame-style table layer,
 schema validation, and constant-memory streaming, and it is the **fastest
 general-purpose CSV package for Dart** on every workload we measure.
+
+```dart
+import 'package:csv_plus/csv_plus.dart';
+
+const codec = CsvCodec();
+final rows = codec.decode('name,age\nAlice,30'); // [[name, age], [Alice, 30]]
+final maps = codec.decodeToMaps('name,age\nAlice,30'); // ready for jsonEncode
+final csv = CsvTable.fromMaps(maps).toCsv(); // export a list of maps
+```
 
 > ⭐ **Find this useful?** [Star it on GitHub](https://github.com/almasumdev/csv_plus)
 > and 👍 [like it on pub.dev](https://pub.dev/packages/csv_plus). Stars and likes
@@ -325,10 +334,8 @@ not guess. Tell it the order your file uses and it will read them:
 const au = CsvConfig(parseDates: true, dateOrder: CsvDateOrder.dayFirst);
 const us = CsvConfig(parseDates: true, dateOrder: CsvDateOrder.monthFirst);
 
-CsvCodec(au).decode('when
-03/04/2024');  // 3 April 2024
-CsvCodec(us).decode('when
-03/04/2024');  // 4 March 2024
+CsvCodec(au).decode('when\n03/04/2024');  // 3 April 2024
+CsvCodec(us).decode('when\n03/04/2024');  // 4 March 2024
 ```
 
 `/`, `-` and `.` all separate, day and month may be one or two digits, and a
@@ -353,8 +360,7 @@ const fr = CsvConfig(
   monthNames: {'janvier': 1, 'fevrier': 2, 'mars': 3, 'avril': 4},
 );
 
-CsvCodec(fr).decode('quand
-3 avril 2024');  // 3 April 2024
+CsvCodec(fr).decode('quand\n3 avril 2024');  // 3 April 2024
 ```
 
 Keys are lowercase, and yours are checked before the English ones, so a

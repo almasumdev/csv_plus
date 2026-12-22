@@ -79,6 +79,49 @@ void main() {
     test('a comment-only input yields no rows', () {
       expect(const CsvCodec(cfg).decode('# only\n# lines'), isEmpty);
     });
+
+    test('a first field that looks like a comment survives a round trip', () {
+      final rows = [
+        ['#id', 'note'],
+        ['#1', '#kept'],
+        ['plain', 2],
+      ];
+      // `always` quotes every field, so numbers come back as text by design.
+      for (final mode in [QuoteMode.necessary, QuoteMode.strings]) {
+        final config = cfg.copyWith(quoteMode: mode);
+        final codec = CsvCodec(config);
+        final encoded = codec.encode(rows);
+        expect(codec.decode(encoded), rows, reason: 'batch, $mode');
+        expect(CsvDecoder(config).convert(encoded), rows, reason: '$mode');
+        expect(CsvEncoder(config).convert(rows), encoded, reason: '$mode');
+      }
+
+      const codec = CsvCodec(cfg);
+      expect(
+        codec.decode(
+          codec.encodeGeneric<String>([
+            ['#1', 'a'],
+          ]),
+        ),
+        [
+          ['#1', 'a'],
+        ],
+      );
+
+      const nulls = CsvCodec(
+        CsvConfig(autoDetect: false, comment: '#', nullPlaceholder: '#N/A'),
+      );
+      expect(
+        nulls.decode(
+          nulls.encode([
+            [null, 1],
+          ]),
+        ),
+        [
+          ['#N/A', 1],
+        ],
+      );
+    });
   });
 
   group('Row Windowing skipRows', () {

@@ -185,6 +185,8 @@ extension FastDecoderFlexible on FastDecoder {
               FastDecoder.inferType(
                 value,
                 parseDates: parseDates,
+                dateOrder: config.dateOrder,
+                monthNames: config.monthNames,
                 nullValues: config.nullValues,
                 boolValues: config.boolValues,
               ),

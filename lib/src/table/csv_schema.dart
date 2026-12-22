@@ -124,8 +124,10 @@ class CsvSchema {
 
         if (value == null) continue;
 
-        // Type check
-        if (col.type != null && value.runtimeType != col.type) {
+        // Type check. No value has the runtime type `num`, so test it with `is`.
+        if (col.type != null &&
+            value.runtimeType != col.type &&
+            !(col.type == num && value is num)) {
           errors.add(
             CsvValidationException(
               'Expected ${col.type} but got ${value.runtimeType} '

@@ -6,6 +6,11 @@ import '../table/csv_table.dart';
 extension CsvTableManipulation on CsvTable {
   /// Add a new column with optional default value.
   void addColumn(String name, {dynamic defaultValue}) {
+    // Appending to each row would miss the new header on an uneven row.
+    if (hasHeaders) {
+      insertColumn(mutableHeaders.length, name, defaultValue: defaultValue);
+      return;
+    }
     mutableHeaders.add(name);
     for (final row in rawData) {
       row.add(defaultValue);
@@ -13,9 +18,14 @@ extension CsvTableManipulation on CsvTable {
   }
 
   /// Insert column at index.
+  ///
+  /// A row shorter than [index] is first padded with nulls.
   void insertColumn(int index, String name, {dynamic defaultValue}) {
     mutableHeaders.insert(index, name);
     for (final row in rawData) {
+      while (row.length < index) {
+        row.add(null);
+      }
       row.insert(index, defaultValue);
     }
   }

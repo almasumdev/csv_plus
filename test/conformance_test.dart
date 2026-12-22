@@ -279,6 +279,25 @@ void main() {
         expect(viaStrings, viaDecode, reason: 'input: $input');
       }
     });
+
+    test('a final line of only spaces is kept when empty lines are kept', () {
+      const config = CsvConfig(
+        autoDetect: false,
+        skipInitialSpace: true,
+        skipEmptyLines: false,
+      );
+      _expectAllPaths('a\n   ', config, [
+        ['a'],
+        [null],
+      ]);
+      _expectAllPaths('   ', config, [
+        [null],
+      ]);
+      expect(const CsvCodec(config).decodeStrings('a\n   '), [
+        ['a'],
+        [''],
+      ]);
+    });
   });
 
   group('Comment Lines and Row Windowing', () {

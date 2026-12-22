@@ -804,5 +804,55 @@ void main() {
         expect(table.cell(0, 0), 1);
       });
     });
+
+    group('Uneven Rows and Maps', () {
+      test('fromMaps keeps a key that first appears in a later map', () {
+        final table = CsvTable.fromMaps([
+          {'a': 1},
+          {'a': 2, 'b': 3},
+          {'c': 4},
+        ]);
+        expect(table.headers, ['a', 'b', 'c']);
+        expect(table.toList(), [
+          [1, null, null],
+          [2, 3, null],
+          [null, null, 4],
+        ]);
+      });
+
+      test('addColumn puts the value under its own header on short and long '
+          'rows', () {
+        final table = CsvTable.fromData(
+          headers: ['a', 'b'],
+          rows: [
+            [1],
+            [1, 2, 3],
+          ],
+        );
+        table.addColumn('c', defaultValue: 0);
+        expect(table.headers, ['a', 'b', 'c']);
+        expect(table.column('c'), [0, 0]);
+        expect(table.toList(), [
+          [1, null, 0],
+          [1, 2, 0, 3],
+        ]);
+      });
+
+      test('insertColumn pads a short row', () {
+        final table = CsvTable.fromData(
+          headers: ['a', 'b'],
+          rows: [
+            <dynamic>[],
+            [1, 2],
+          ],
+        );
+        table.insertColumn(2, 'c', defaultValue: 9);
+        expect(table.headers, ['a', 'b', 'c']);
+        expect(table.toList(), [
+          [null, null, 9],
+          [1, 2, 9],
+        ]);
+      });
+    });
   });
 }

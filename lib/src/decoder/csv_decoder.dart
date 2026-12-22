@@ -482,6 +482,8 @@ class _StateMachine implements _ChunkParser {
     }
     if (_buf.isNotEmpty ||
         _currentRow.isNotEmpty ||
+        // Skipped leading spaces still make this a line of its own.
+        !_atLineStart ||
         _state != _State.fieldStart) {
       _emitField();
       _emitRow();

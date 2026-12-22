@@ -44,9 +44,12 @@ class CsvTable {
        _data = rows.map((r) => List<dynamic>.from(r)).toList();
 
   /// Create from a list of Maps.
+  ///
+  /// The headers are every key found in any of the [maps], in the order each
+  /// one first appears. A row whose map lacks a key holds null in that column.
   factory CsvTable.fromMaps(List<Map<String, dynamic>> maps) {
     if (maps.isEmpty) return CsvTable.fromData(headers: [], rows: []);
-    final headers = maps.first.keys.toList();
+    final headers = {for (final m in maps) ...m.keys}.toList();
     final data = maps.map((m) => headers.map((h) => m[h]).toList()).toList();
     return CsvTable.fromData(headers: headers, rows: data);
   }

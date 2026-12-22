@@ -142,6 +142,7 @@ class _RowFormatter {
         config.escapeCharacter,
         config.quoteMode,
         nullPlaceholder: config.nullPlaceholder,
+        comment: c == 0 ? config.comment : null,
       );
     }
 

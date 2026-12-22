@@ -1,3 +1,24 @@
+## 1.13.3
+
+### Fixed
+
+- **Uneven data lost or moved values in `CsvTable`.** `fromMaps` took its
+  columns from the first map only, so a key that first appeared later was
+  dropped. It now keeps every key. `addColumn` put its value under the wrong
+  header when a row was shorter or longer than the header, and `insertColumn`
+  threw on a short row. Missing cells are now filled with null.
+- **Streaming dropped a last line of spaces.** With `skipInitialSpace` on and
+  `skipEmptyLines` off, the streaming decoder lost a final line made only of
+  spaces, while `decode` kept it. Both now keep it.
+- **`decodeFlexible` ignored the date settings.** `dateOrder` and `monthNames`
+  had no effect there, so a date such as `03/04/2024` stayed text. It now reads
+  dates the same way `decode` does.
+- **An encoded row could vanish as a comment.** With `comment` set, a first field
+  starting with the marker was written unquoted and dropped on the next read.
+  The encoders now quote it.
+- **Schema validation rejected every value in a `num` column.** Integers and
+  decimals now pass.
+
 ## 1.13.2
 
 ### Fixed

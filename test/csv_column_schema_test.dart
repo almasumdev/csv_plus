@@ -104,5 +104,28 @@ void main() {
       );
       expect(errors, hasLength(2)); // 0 and -1 fail
     });
+
+    test('a num column accepts integers and decimals', () {
+      final schema = CsvSchema(
+        columns: [CsvColumnDef(name: 'n', type: num)],
+      );
+      expect(
+        schema.validate(
+          ['n'],
+          [
+            [1],
+            [2.5],
+          ],
+        ),
+        isEmpty,
+      );
+      final errors = schema.validate(
+        ['n'],
+        [
+          ['x'],
+        ],
+      );
+      expect(errors.single.constraint, 'type:num');
+    });
   });
 }

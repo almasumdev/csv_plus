@@ -330,4 +330,18 @@ void main() {
       expect(const CsvConfig().dateOrder, CsvDateOrder.iso);
     });
   });
+
+  group('Flexible Decoding Dates', () {
+    test('decodeFlexible honours dateOrder and monthNames', () {
+      const config = CsvConfig(
+        autoDetect: false,
+        parseDates: true,
+        dateOrder: CsvDateOrder.dayFirst,
+        monthNames: {'avril': 4},
+      );
+      expect(const CsvCodec(config).decodeFlexible('03/04/2024,3 avril 2024'), [
+        [DateTime(2024, 4, 3), DateTime(2024, 4, 3)],
+      ]);
+    });
+  });
 }

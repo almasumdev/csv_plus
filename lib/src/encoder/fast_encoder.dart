@@ -31,6 +31,7 @@ class FastEncoder {
     final mode = config.quoteMode;
     final transform = config.encoderTransform;
     final hasHeader = config.hasHeader;
+    final comment = config.comment;
 
     List<String>? headerNames;
     if (transform != null && hasHeader) {
@@ -59,6 +60,7 @@ class FastEncoder {
           escape,
           mode,
           nullPlaceholder: config.nullPlaceholder,
+          comment: c == 0 ? comment : null,
         );
       }
       if (r < data.length - 1) buf.write(lineDelim);
@@ -115,7 +117,8 @@ class FastEncoder {
         if (c > 0) buf.write(delim);
         final cell = row[c];
         if (cell is String) {
-          if (CsvConfig.needsQuoting(cell, delim, quote)) {
+          if (CsvConfig.needsQuoting(cell, delim, quote) ||
+              (c == 0 && _startsComment(cell, config.comment))) {
             buf.write(quote);
             buf.write(cell.replaceAll(quote, '$escape$quote'));
             buf.write(quote);
@@ -174,6 +177,10 @@ class FastEncoder {
   ///
   /// This is the single cell-writing implementation shared by the batch
   /// and streaming encoders, so their outputs cannot diverge.
+  ///
+  /// Pass [comment] (see [CsvConfig.comment]) for the first cell of a row only:
+  /// text starting with the marker is then quoted, so that the row is not read
+  /// back as a comment line.
   static void writeCell(
     StringBuffer buf,
     dynamic cell,
@@ -182,6 +189,7 @@ class FastEncoder {
     String escape,
     QuoteMode mode, {
     String? nullPlaceholder,
+    String? comment,
   }) {
     if (cell == null) {
       if (nullPlaceholder != null) {
@@ -197,6 +205,7 @@ class FastEncoder {
           quote,
           escape,
           QuoteMode.necessary,
+          comment: comment,
         );
         return;
       }
@@ -211,7 +220,7 @@ class FastEncoder {
 
     final str = cell.toString();
 
-    switch (mode) {
+    switch (_startsComment(str, comment) ? QuoteMode.always : mode) {
       case QuoteMode.always:
         buf.write(quote);
         buf.write(str.replaceAll(quote, '$escape$quote'));
@@ -236,6 +245,9 @@ class FastEncoder {
         }
     }
   }
+
+  static bool _startsComment(String value, String? comment) =>
+      comment != null && comment.isNotEmpty && value.startsWith(comment[0]);
 
   static bool _needsQuoting(String value, String delim, String quote) =>
       CsvConfig.needsQuoting(value, delim, quote);
